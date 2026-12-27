@@ -4,7 +4,7 @@
 
 ## Current phase
 
-**Re-scoped track (PI decision D-018). The basic Lean machinery is built, reviewed by agents, and published to a private GitHub repository (PI decision D-019). Waiting for the PI: statement freeze, a few confirmations, and the decision to make the repository public.**
+**Re-scoped track (PI decision D-018). The basic Lean machinery is built, reviewed by agents, and published to a private GitHub repository (PI decision D-019). Waiting for the PI: statement freeze and the decision to make the repository public.**
 
 No statement has been frozen by the PI. No gate of `AGENTS.md` has been formally passed; the PI's decisions of 2026-12-27 replace gates G0/G1 for the work done so far (`DECISIONS.md` D-018 … D-026).
 
@@ -66,10 +66,10 @@ None of this can be verified from the public git history, which is a single comm
 
 1. **Statement freeze.** Nothing is frozen. The fidelity tables of R2 and R3 list every statement with its source and verdict; they are the natural basis for a freeze.
 2. ~~Confirm or reject D-005, D-022, D-027~~ — **confirmed by the PI on 2026-12-27**: C1 proved before any freeze (D-005), license Apache-2.0 (D-022), the contraction assumption added to `JπE_eq_of_isWBdd` by a proof agent (D-027).
-3. **Five statements of ADP3 are false as written** (`ASSUMPTIONS_LOG.md` A-001, A-005, A-007, A-008, A-009), and `AGENTS.md`'s working Assumption I lacks part (c). These are stated in `README.md` and in the paper; check the wording before the repository becomes public (program rule 8).
+3. ~~Check the wording of the book findings before the repository becomes public~~ — **wording approved by the PI on 2026-12-27** (D-030). The findings: five statements of ADP3 are false as written (`ASSUMPTIONS_LOG.md` A-001, A-005, A-007, A-008, A-009), and `AGENTS.md`'s working Assumption I lacks part (c); they are stated in `README.md` and in the paper. The approval concerns the wording; the truth label of each finding is unchanged.
 4. **The paper** (`paper/abstractdp.tex`, PDF committed; author Florian Herzog) is not submitted anywhere (gate G5).
 5. **Visibility.** The GitHub repository is private. Making it public is your step.
-6. **Commit identity.** Commits carry a neutral agent identity, not your name or e-mail.
+6. ~~Commit identity~~ — **accepted by the PI on 2026-12-27** (D-031): commits carry a neutral agent identity, not the PI's name or e-mail; the PI's name appears only as author of the paper.
 
 ## 6. History
 
