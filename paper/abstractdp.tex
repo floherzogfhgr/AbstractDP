@@ -72,7 +72,8 @@ dynamic programming model does not have to start from the definition of a Bellma
 
 Related Lean developments exist and are listed in the repository (\lean{LITERATURE.md}); they
 treat the contractive case in other formulations (Blackwell's conditions on ordered vector
-spaces, order-theoretic dynamic programs, Markov kernels) and linear-quadratic control. This
+spaces, order-theoretic dynamic programs, Markov kernels) and linear-quadratic control, where a
+larger development of the Riccati equation than ours exists. This
 library differs in following Bertsekas's formulation literally, with constraint sets, weighted
 sup-norms on arbitrary state spaces and a minimization convention, because that is the base on
 which the semicontractive and noncontractive theory is built; for those two we found no
@@ -171,8 +172,12 @@ $L^+(K)=-(R+B^{\top}KB)^{-1}B^{\top}KA$, the completion-of-squares identity, mon
 a Lyapunov test for Schur stability, the fact that $K=F(K)$ has at most one positive
 semidefinite solution (existence is not proved), and two facts about the set of terminal costs $x^{\top}Kx$ for which one-step lookahead
 is stabilizing: it contains every $K\succeq0$ with $F(K)\preceq K$, and it is \emph{not} upward
-closed (\lean{LQ.exists\_stabilityRegion\_not\_isUpperSet}). The second fact refutes the natural
-guess that $K\succeq K^*$ suffices, which is true for scalar systems.
+closed (\lean{LQ.exists\_stabilityRegion\_not\_isUpperSet}). Both facts are classical in the
+literature on the Riccati difference equation: the first is in substance Theorem~1
+of~\cite{bgpk}, and the second, which refutes the guess that $K\succeq K^*$ suffices (true for
+scalar systems), is an instance of a phenomenon known since~\cite{denicolao}; see also the
+survey~\cite{dbg}. Our contribution here is the machine-checked statements and a $2\times2$
+rational example, not the mathematics. An earlier version of this paper omitted these references.
 
 \paragraph{The audit.} Formalization forces every hypothesis into the open.
 \lean{ASSUMPTIONS\_LOG.md} records where a statement of~\cite{adp3} needed repair;
@@ -288,7 +293,7 @@ AI agents (Anthropic's Claude, used through Claude Code) under human direction; 
 contribution was the research program, the selection of targets and the decisions recorded in
 \lean{DECISIONS.md}. \lean{AI\_LOG.md} attributes individual constructions and errors.
 
-\begin{thebibliography}{9}\small
+\begin{thebibliography}{99}\small
 \bibitem{adp3} D.~P. Bertsekas. \emph{Abstract Dynamic Programming}, 3rd edition. Athena
   Scientific, 2022.
 \bibitem{ndp} D.~P. Bertsekas and J.~N. Tsitsiklis. \emph{Neuro-Dynamic Programming}. Athena
@@ -297,6 +302,16 @@ contribution was the research program, the selection of targets and the decision
   \emph{SIAM Journal on Optimization}, 27(3), 2017.
 \bibitem{newton} D.~P. Bertsekas. Newton's method for reinforcement learning and model
   predictive control. \emph{Results in Control and Optimization}, 7, 2022.
+\bibitem{bgpk} R.~R. Bitmead, M.~Gevers, I.~R. Petersen, and R.~J. Kaye. Monotonicity and
+stabilizability properties of solutions of the Riccati difference equation: propositions, lemmas,
+theorems, fallacious conjectures and counterexamples. \emph{Systems \& Control Letters} 5
+(1985), 309--315.
+\bibitem{denicolao} G.~De~Nicolao. On a fallacious conjecture about the stabilizability
+properties of solutions of the Riccati difference equation. \emph{Systems \& Control Letters} 14
+(1990), 409--410. (Not seen by us; cited after~\cite{dbg}.)
+\bibitem{dbg} G.~De~Nicolao, R.~R. Bitmead, and M.~Gevers. Discrete-time fake Riccati equations
+for Kalman filtering and receding-horizon control. In \emph{Control and Dynamic Systems} 76
+(1996), 79--102.
 \bibitem{denardo} E.~V. Denardo. Contraction mappings in the theory underlying dynamic
   programming. \emph{SIAM Review}, 9(2):165--177, 1967.
 \bibitem{hewer} G.~A. Hewer. An iterative technique for the computation of the steady state

@@ -199,3 +199,38 @@ Pages read: Reservoir pages (MDPLib, LeanBandits), ITP 2026 paper (Bøving & Mat
 ### 9.6 Limits of the re-check
 
 The Tau Ceti library itself was not searched. GitHub code search needs authentication, so repositories whose README does not mention the topic may have been missed. arXiv searches cover titles and abstracts only. The fact that the first survey missed three libraries that were public at the time is itself a warning: **the "nothing found" rows above are beliefs, not established facts.**
+
+## 10. Addendum of 2026-12-27: prior art for the linear-quadratic part — **missed by §1–§9**
+
+Found the same day by a literature scout working on a different task, after the repository had been made public. Neither the survey of 2026-12-17 nor the re-check of §9 had looked at the literature on the Riccati difference equation. Verification marks: **Builder** = read by the Builder on the rendered page or in the file named; **scout** = read by the scout agent only; **not obtained** = known through a secondary source.
+
+### 10.1 The mathematics is classical
+
+| Source | What it contains | Verification |
+|---|---|---|
+| R. R. Bitmead, M. Gevers, I. R. Petersen, R. J. Kaye, *Monotonicity and stabilizability properties of solutions of the Riccati difference equation: propositions, lemmas, theorems, fallacious conjectures and counterexamples*, Systems & Control Letters 5 (1985) 309–315 | In the dual (filtering) form: Theorem 1 — if the initial matrix `P₀ ⪰ 0` satisfies a condition equivalent to `F(P₀) ⪯ P₀`, every iterate of the Riccati difference equation is stabilizing. Lemma 1: `P₀ ⪰ P⁺ ⇒ P_i ⪰ P⁺`. "Fallacious Conjecture 1" (stabilizing `P₀ ≻ 0` ⇒ `P₁` stabilizing) with a 2×2 counterexample; two more refuted conjectures; one "possibly fallacious conjecture" left open | **Builder**: pp. 310, 311, 314 on the page, pp. 312, 315 in the text layer; **scout**: whole paper, example recomputed |
+| G. De Nicolao, *On a fallacious conjecture about the stabilizability properties of solutions of the Riccati difference equation*, Systems & Control Letters 14 (1990) 409–410 | A 3×3 example settling the conjecture left open in 1985: `P₀ ≻ P⁺`, both stabilizing, and the second iterate not stabilizing | **not obtained**; content as reported in the 1996 survey below (**scout**, from a poor scan) |
+| M. A. Poubelle, R. R. Bitmead, M. Gevers, *Fake algebraic Riccati techniques and stability*, IEEE Trans. Automat. Control 33 (1988) 379–381; R. R. Bitmead, M. Gevers, in *The Riccati Equation* (Springer 1991), Theorems 10.17–10.21; G. De Nicolao, R. R. Bitmead, M. Gevers, in *Control and Dynamic Systems* 76 (1996) 79–102 | The "fake algebraic Riccati equation" estimate: for `K ⪰ 0`, already `F(K) ≺ K + Q` gives a stabilizing lookahead gain (under a detectability condition with `⪯`) — strictly weaker than `F(K) ⪯ K`. Control form of the 1985 results; survey of the counterexamples | **scout** |
+| Y. Li, A. Karapetyan, J. Lygeros, K. H. Johansson, J. Mårtensson, arXiv:2211.06187; M. Baltussen et al., arXiv:2611.03401 (Nov 2026) | Recent work on the set `{K : F(K) ⪯ K}` and on lookahead with truncated policy evaluation for matrix LQ problems | **scout** (abstracts and parts) |
+
+**Consequences for this repository.**
+
+1. `LQ.Data.schurStable_closedLoop_gain_of_riccati_le` (`K ⪰ 0`, `F(K) ⪯ K` ⇒ the lookahead gain is stabilizing; `CLAIMS.md` L-16) is, in substance, **Theorem 1 of the 1985 paper**. Our hypotheses (`Q ≻ 0`, `R ≻ 0`, one step) were not compared with theirs line by line. A weaker classical sufficient condition exists and is not in the library.
+2. `LQ.not_forall_ge_Kstar_stabilizing` and `LQ.exists_stabilityRegion_not_isUpperSet` (`CLAIMS.md` L-17) are **instances of a known phenomenon**, not a new one: by Lemma 1 of the 1985 paper and De Nicolao's example there is a non-stabilizing matrix above `K*`. The 2×2 rational example and its Lean proof are ours; the fact is not.
+3. `docs/ROADMAP.md` called the description of the stability region "open" under the heading "nothing found elsewhere". An exact description is indeed not in the literature we saw, but the sufficient conditions and the counterexamples above are, and the entry now says so.
+4. The track file's item LQ7 ("research item": test the conjecture `K ⪰ K* ⇒ K ∈ R`) rested on the same gap.
+
+### 10.2 A larger Lean development of the Riccati equation exists
+
+| Item | Finding | Verification |
+|---|---|---|
+| `google-deepmind/formal-papers` (public, created 2026-12-04), folder `PaperLib/Optimization/Control/Riccati/` | 14 Lean files (`Basic`, `Convergence`, `InfiniteHorizon`, `FiniteHorizon`, `TimeVarying`, `Doubling`, `Kleinman`, continuous-time files, …), first committed 2026-12-04. According to their module docstrings: the Riccati step and gain, completion of squares, Loewner monotonicity, existence and uniqueness of the stabilizing solution of the discrete algebraic Riccati equation, convergence of the Riccati iteration and of the gains from any `P₀ ⪰ 0`, Kleinman's iteration. That is more than `lean/AbstractDP/LQ/` has (we do not prove existence of `K*`) | **Builder**: repository, file list and commit dates through the GitHub API; **scout**: docstrings of 8 files. Not built; statements not compared with ours |
+| The same collection, folders named after arXiv identifiers (also `google-deepmind/formal-papers-2023`, `-2026`) | AI-generated formalizations of individual papers, among them a paper on Q-learning with function approximation and one on lower bounds for policy iteration | **Builder** / **scout**, for the folders checked |
+| `AnandGokhale/ControlLib`; `lonaparte/powerlib-personal` | Lean files on finite- and infinite-horizon LQR, Lyapunov stability, Schur stability and the Jury criterion | **scout**: file names only |
+
+Not found in the files the scout searched: a theorem on stability of the gain computed from a matrix that is **not** a Riccati fixed point, or the counterexamples of §10.1. That is weak evidence; the collection is large and was not read in full.
+
+### 10.3 Limits
+
+The 1990 paper and the 1990 book *Adaptive Optimal Control: The Thinking Man's GPC* were not obtained. The older papers were read from scans. No statement of ours was compared line by line with a classical one. Isabelle's AFP and the Lean Zulip were not searched for this topic.
+

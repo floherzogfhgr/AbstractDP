@@ -8,7 +8,7 @@ IDs are those of `AGENTS.md`; `docs/BOOK_MAP.md` gives the Lean names. "Elsewher
 |---|---|---|
 | Contractive models | C1–C8, C10 | Bertsekas form: `H(x,u,J)`, `U(x)`, weighted sup-norm on any state space. C8 (approximate policy iteration) was not found elsewhere |
 | Finite discounted MDP | IM1, C6-tight | Also the worked example of instantiation |
-| Linear-quadratic | parts of LQ0–LQ3, LQ7 | Algebra of the Riccati map; Lyapunov test; `K ⪰ 0` and `F(K) ⪯ K` ⇒ stabilizing; at most one PSD Riccati solution (existence not proved); the stability region is not upward closed |
+| Linear-quadratic | parts of LQ0–LQ3, LQ7 | Algebra of the Riccati map; Lyapunov test; `K ⪰ 0` and `F(K) ⪯ K` ⇒ stabilizing; at most one PSD Riccati solution (existence not proved); the stability region is not upward closed. Both stability facts are classical (`LITERATURE.md` §10) |
 | Semicontractive foundations | SC0, SC1, SC3 (weak PI) | `S`-regular policies; the well-behaved region theorem (Prop. 3.2.1); Props. 3.2.3, 3.2.4, 3.2.9. Value type: any complete linear order with the order topology |
 | Noncontractive foundations | parts of I1, D1 | Assumptions I and D; `J_π` as a monotone limit; Props. 4.3.1, 4.3.4, 4.3.7; `T J* ≤ J*` |
 | Audit | A-001 | Counterexample to ADP3 eq. (2.1) |
@@ -28,7 +28,9 @@ IDs are those of `AGENTS.md`; `docs/BOOK_MAP.md` gives the Lean names. "Elsewher
 | **Prop. 2.1.3 as one equivalence** | Combine `Tμ_le_Tμ_add` and `of_one_sided` into a single `iff` | Same appendix |
 | **`Jstar_congr`** | `hC.Jstar` depends on the proof `hC` and on `α`; a congruence lemma is needed when two moduli are in play | `DESIGN.md` D11 |
 
-### Research-level targets (nothing found elsewhere)
+### Research-level targets
+
+For the semicontractive and noncontractive layers we found no formalization elsewhere. For the linear-quadratic rows read `LITERATURE.md` §9 and §10 first: much is classical mathematics, and a larger Lean development of the Riccati equation exists.
 
 | Target | Source | State of the transcription |
 |---|---|---|
@@ -39,7 +41,7 @@ IDs are those of `AGENTS.md`; `docs/BOOK_MAP.md` gives the Lean names. "Elsewher
 | **IM3** — affine monotonic / exponential-cost models | ADP3 §3.5.2; arXiv:1608.01393 | `definitions/SC.md` Part E |
 | **LQ4** — cost-difference identity `K_L − K* = Σ_k (A_Lᵀ)^k (L−L*)ᵀ(R+BᵀK*B)(L−L*) A_L^k` | classical; derivation in `definitions/LQ.md` | Needs the series `K_L` (discrete Lyapunov equation); `LQ.Data.policyOp_eq_riccati_add` is the algebraic core |
 | **LQ5, LQ6** — policy iteration as Newton's method on the Riccati equation, with quadratic rate | Bertsekas 2022; Hewer 1971 | An explicit global constant is proposed in `definitions/LQ.md` (unreviewed) |
-| **LQ7** — describe the stability region `{K ⪰ 0 : A + BL⁺(K) Schur stable}` | open | Known: it contains `{K ⪰ 0 : F(K) ⪯ K}` and is not upward closed (`LQ/Region.lean`). Multi-step lookahead and truncated rollout are untouched |
+| **LQ7** — describe the stability region `{K ⪰ 0 : A + BL⁺(K) Schur stable}` | An exact description was not found in the literature; sufficient conditions and counterexamples are classical (Bitmead et al. 1985; the "fake algebraic Riccati" estimate of 1988; De Nicolao 1990 — `LITERATURE.md` §10) | In the library: it contains `{K ⪰ 0 : F(K) ⪯ K}` and is not upward closed (`LQ/Region.lean`), both known facts. Not in the library: the weaker classical condition `F(K) ≺ K + Q`; multi-step lookahead; truncated rollout |
 | **Bridges** to LMLExplore, LeanEconomics, Tau Ceti | — | Show that `Model.Contractive` gives the Blackwell-type conditions used there, so that results can be imported instead of re-proved; compare statements |
 | **Borel models** (universally measurable policies) | Bertsekas–Shreve | Mathlib has analytic sets but no universal measurability; a measurable-selection PR is open (`LITERATURE.md` §9.5) |
 

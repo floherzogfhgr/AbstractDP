@@ -83,6 +83,8 @@ The public history starts with a single root commit, tagged `v0.1.0`; later comm
 
 ## 7. Open items
 
+- **Prior art found after publication (D-033).** The linear-quadratic results are classical mathematics, and `google-deepmind/formal-papers` has a larger Lean development of the Riccati equation (`LITERATURE.md` §10). Still to do: compare our LQ statements with the classical theorems and with that development line by line; decide whether `lean/AbstractDP/LQ/` should be kept, reduced to what is not available elsewhere, or rebuilt on the external library. The 1990 paper of De Nicolao was not obtained.
+
 - Obtain Hewer (IEEE TAC 1971), Kleinman (IEEE TAC 1968), Lesner–Scherrer (arXiv:1304.5610).
 - Have the decisive files of the overlapping libraries compiled, and compare their statements with ours.
 - Process the remaining candidate findings (`ASSUMPTIONS_LOG.md` A-012).
