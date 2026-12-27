@@ -1,0 +1,311 @@
+% AbstractDP: overview paper.  Build:  cd paper && latexmk -pdf abstractdp.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{alltt}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+% Unicode characters that occur in Lean identifiers and code
+\DeclareUnicodeCharacter{03BC}{\ensuremath{\mu}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{03C0}{\ensuremath{\pi}}
+\DeclareUnicodeCharacter{03B5}{\ensuremath{\varepsilon}}
+\DeclareUnicodeCharacter{03B4}{\ensuremath{\delta}}
+\DeclareUnicodeCharacter{2200}{\makebox[0.525em][c]{\ensuremath{\forall}}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2211}{\ensuremath{\textstyle\sum}}
+\DeclareUnicodeCharacter{2A05}{\ensuremath{\sqcap}}
+\DeclareUnicodeCharacter{211D}{\ensuremath{\mathbb{R}}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb{N}}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2192}{\makebox[0.525em][c]{\ensuremath{\scriptstyle\to}}}
+\DeclareUnicodeCharacter{2016}{\ensuremath{\|}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+
+% Lean names: typewriter, with line breaks allowed after underscores and dots
+\newcommand{\lean}[1]{{\ttfamily\let\leanus\_\def\_{\leanus\allowbreak}#1}}
+\emergencystretch=2.5em
+\newcommand{\R}{\mathbb{R}}
+\setlist{nosep,leftmargin=1.4em}
+\renewcommand{\arraystretch}{1.15}
+
+\title{\textbf{AbstractDP}: Lean~4 Machinery for Abstract Dynamic Programming\\[2pt]
+\large What the repository provides and how to use it}
+\author{[Author names to be added]}
+\date{Version of 27 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent AbstractDP is a Lean~4 library, built on Mathlib, for dynamic programming in the abstract
+form of Bertsekas: a mapping $H(x,u,J)$ with control constraint sets $U(x)$, arbitrary state
+spaces, weighted sup-norms, and extended-real cost functions. It contains the contractive theory
+(Bellman equation, value and policy iteration, error bounds, approximate value and policy
+iteration), a finite-state Markov decision instance, linear-quadratic machinery, and the
+foundations of the semicontractive and noncontractive theory. Every result is machine-checked.
+The repository also contains a page-referenced audit of the source text, which found five
+statements that are false as written, and a documented method, with templates and tooling, for
+running formalization projects in which AI agents do most of the work. This note says what is
+there, how to use it, and what is still open.
+\end{abstract}
+
+\section{Purpose}
+
+Bertsekas's \emph{Abstract Dynamic Programming}~\cite{adp3}, in the tradition of
+Denardo~\cite{denardo}, derives the theory of total-cost dynamic programming from two objects: a mapping $H\colon X\times U\times \{J\colon X\to\R\}\to\R$
+and, for every state $x$, a nonempty set $U(x)$ of admissible controls. A policy is a function
+$\mu$ with $\mu(x)\in U(x)$, and
+\[
+  (T_\mu J)(x)=H\bigl(x,\mu(x),J\bigr),\qquad (TJ)(x)=\inf_{u\in U(x)}H(x,u,J).
+\]
+Discounted and undiscounted Markov decision problems, stochastic shortest paths, minimax
+problems, risk-sensitive models and deterministic optimal control are instances. The library
+formalizes this framework in Lean~4~\cite{lean4} on top of Mathlib~\cite{mathlib}, so that a researcher who wants a machine-checked statement about a
+dynamic programming model does not have to start from the definition of a Bellman operator.
+
+Related Lean developments exist and are listed in the repository (\lean{LITERATURE.md}); they
+treat the contractive case in other formulations (Blackwell's conditions on ordered vector
+spaces, order-theoretic dynamic programs, Markov kernels) and linear-quadratic control. This
+library differs in following Bertsekas's formulation literally, with constraint sets, weighted
+sup-norms on arbitrary state spaces and a minimization convention, because that is the base on
+which the semicontractive and noncontractive theory is built; for those two we found no
+formalization. We have not compared statements with the other libraries.
+
+\section{What is provided}
+
+The Lake project is in \lean{lean/}; it pins Lean \lean{v4.37.1} and the matching Mathlib.
+It has 16 files, about 5{,}600 lines and 424 theorems. No proof uses \lean{sorry}, and each of
+the 832 constants of the library depends only on the axioms \lean{propext},
+\lean{Classical.choice} and \lean{Quot.sound}; a script checks this for every constant on each
+push. Table~\ref{tab:files} lists the files. Page numbers below refer to~\cite{adp3}.
+
+\begin{table}[t]
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+File (under \lean{lean/AbstractDP/}) & Content & Source in \cite{adp3}\\
+\midrule
+\lean{Basic/Model} & Model, policies, $T_\mu$, $T$, costs $J_\pi$, $J^*$, monotonicity & \S1.2\\
+\lean{Basic/Order} & Monotonicity for complete-lattice value types; $T_\mu$, $T$ as order maps & pp.~7, 55, 58\\
+\lean{Contractive/Space} & The space $B(X)$ of weighted-bounded functions; completeness & App.~B.2\\
+\lean{Contractive/Assumption} & Contraction assumption; $T$ is a contraction; $J_\mu$, $J^*$ & Assumption 2.1.2\\
+\lean{Contractive/Bellman} & Value iteration, $J^*=\inf_\mu J_\mu=\inf_\pi J_\pi$, optimality, error bounds & Props.~2.1.1--2.1.4\\
+\lean{Contractive/Lookahead} & One-step lookahead bounds; greedy policies & Props.~2.2.1, 2.3.1\\
+\lean{Contractive/PI} & Policy iteration & Prop.~2.4.1\\
+\lean{Contractive/Approx} & Approximate value and policy iteration & Props.~2.3.2, 2.4.3, 2.4.4\\
+\lean{Instances/FiniteMDP} & Finite discounted MDPs; a tight example for lookahead & Ex.~1.2.2, 2.2.1\\
+\lean{Semicontractive/Regular} & $S$-regular policies; well-behaved region theorem & Def.~3.2.2, Props.~3.2.1, 3.2.3, 3.2.4\\
+\lean{Noncontractive/Assumptions} & Assumptions I and D; first consequences & \S4.3, Props.~4.3.1, 4.3.4, 4.3.7\\
+\lean{LQ/Basic}, \lean{Stability}, \lean{Region} & Riccati map, Lyapunov test, stability region of lookahead & classical; new example\\
+\lean{Counterexamples/Prop212} & A model in which eq.~(2.1) fails & ---\\
+\lean{Inventory} & Mathlib declarations the library relies on, checked at build time & ---\\
+\bottomrule
+\end{tabularx}
+\caption{The library.}\label{tab:files}
+\end{table}
+
+\paragraph{The model.} A model is a structure with three fields, parametric in the value
+type~\lean{V}, which is $\R$ for the contractive theory and the extended reals otherwise:
+\begin{alltt}\small
+structure Model (X U V : Type*) where
+  ctrl : X → Set U                           -- the constraint sets U(x)
+  ctrl_nonempty : ∀ x, (ctrl x).Nonempty     -- each U(x) is nonempty
+  H : X → U → (X → V) → V                    -- the mapping H(x,u,J)
+\end{alltt}
+\lean{M.Policy} is the type of policies, \lean{M.Tμ μ} and \lean{M.T} are the two operators,
+\lean{M.Monotone} is the monotonicity assumption (Assumption~2.1.1).
+
+\paragraph{Contractive models.} For a weight function $v>0$, \lean{WBdd v} is the space $B(X)$
+of functions with $\sup_x |J(x)|/v(x)<\infty$, a complete normed space. The contraction
+assumption (Assumption~2.1.2) is the proposition \lean{M.Contractive v α}: every $T_\mu$ maps
+$B(X)$ into itself, the infimum defining $TJ$ is finite on $B(X)$, and
+$\|T_\mu J-T_\mu J'\|\le\alpha\|J-J'\|$. From a proof \lean{hC} of it one obtains the operators
+\lean{hC.Tμ μ}, \lean{hC.T} on $B(X)$ and their fixed points \lean{hC.Jμ μ}, \lean{hC.Jstar}.
+The main results, each with the hypotheses of the book and no more:
+\begin{itemize}
+\item $T$ is a contraction; $T^kJ\to J^*$ with $\|T^kJ-J^*\|\le\alpha^k\|J-J^*\|$;
+  $J^*=\inf_\mu J_\mu=\inf_\pi J_\pi$; $T_\mu J^*=TJ^*$ if and only if $J_\mu=J^*$; an optimal
+  stationary policy exists if and only if the minimum is attained at $J^*$
+  (\lean{tendsto\_iterate\_T}, \lean{isGLB\_Jμ}, \lean{Jstar\_eq\_JoptE},
+  \lean{Tμ\_Jstar\_eq\_T\_Jstar\_iff}, \lean{exists\_optimal\_iff\_attained}).
+\item Error bounds, e.g.\ $\|J^*-J\|\le\|TJ-J\|/(1-\alpha)$, and their one-sided forms under
+  monotonicity (\lean{norm\_Jstar\_sub\_le}, \lean{Jstar\_le\_add\_of\_T\_le}).
+\item One-step lookahead: if $T_{\bar\mu}\tilde J=T\tilde J$ then
+  $\|J_{\bar\mu}-J^*\|\le\frac{2\alpha}{1-\alpha}\|\tilde J-J^*\|$
+  (\lean{norm\_Jμ\_sub\_Jstar\_le\_of\_greedy}); the bound is attained in a two-state example
+  (\lean{LookaheadTight.norm\_Jμ\_stay\_sub\_Jstar}).
+\item Policy iteration: $J_{\mu^{k+1}}\le J_{\mu^k}$, geometric convergence, finite termination
+  for finitely many policies (\lean{policyIteration\_antitone},
+  \lean{policyIteration\_norm\_sub\_Jstar\_le}, \lean{policyIteration\_exists\_optimal}).
+\item Approximate policy iteration: if $\|J_k-J_{\mu^k}\|\le\delta$ and
+  $\|T_{\mu^{k+1}}J_k-TJ_k\|\le\varepsilon$ for all $k$, then
+  $\limsup_k\|J_{\mu^k}-J^*\|\le(\varepsilon+2\alpha\delta)/(1-\alpha)^2$
+  (\lean{approxPI\_limsup\_le}; the bound goes back to~\cite{ndp}); and the analogous bound for approximate value iteration
+  (\lean{approxVI\_policy\_limsup\_le}). Each is also given as an explicit bound for every $k$.
+\end{itemize}
+
+\paragraph{Finite Markov decision problems.} \lean{FiniteMDP X U} packages transition
+probabilities, bounded costs and a discount factor; \lean{D.toModel} is the corresponding
+model, and \lean{D.monotone}, \lean{D.contractive} show that it satisfies the two assumptions
+with $v\equiv1$. All results above then hold for \lean{D} without further proof; the file
+restates the most used ones and adds the matrix form $T_\mu J=g_\mu+\alpha P_\mu J$.
+
+\paragraph{Semicontractive and noncontractive foundations.} For extended-real models the
+library defines $S$-regular policies, the restricted optimum $J^*_S$ and the well-behaved region
+$W_S$, and proves the well-behaved region theorem (Prop.~3.2.1; see also~\cite{regular}): $T$ has at most one fixed point
+in $W_S$, and if $J^*_S$ is one then $T^kJ\to J^*_S$ for all $J\in W_S$. For monotone increasing
+and decreasing models it defines Assumptions~I and~D and proves that $J_\pi$ is a monotone
+limit, that $J_\mu=T_\mu J_\mu$ (Prop.~4.3.1), and that $TJ^*\le J^*$. Bellman's equation
+$J^*=TJ^*$ for these models is not yet proved.
+
+\paragraph{Linear-quadratic control.} For $x_{k+1}=Ax_k+Bu_k$ with cost
+$x^{\top}Qx+u^{\top}Ru$, $Q,R\succ0$: the Riccati map $F$, the lookahead gain
+$L^+(K)=-(R+B^{\top}KB)^{-1}B^{\top}KA$, the completion-of-squares identity, monotonicity of $F$,
+a Lyapunov test for Schur stability, the fact that $K=F(K)$ has at most one positive
+semidefinite solution (existence is not proved), and two facts about the set of terminal costs $x^{\top}Kx$ for which one-step lookahead
+is stabilizing: it contains every $K\succeq0$ with $F(K)\preceq K$, and it is \emph{not} upward
+closed (\lean{LQ.exists\_stabilityRegion\_not\_isUpperSet}). The second fact refutes the natural
+guess that $K\succeq K^*$ suffices, which is true for scalar systems.
+
+\paragraph{The audit.} Formalization forces every hypothesis into the open.
+\lean{ASSUMPTIONS\_LOG.md} records where a statement of~\cite{adp3} needed repair;
+Table~\ref{tab:audit} lists the five that are false as written. All are small slips with an
+obvious repair, and we found no later use of them in a main theorem of the book (from reading
+the text, not from a proof). \lean{DEFINITIONS.md} and
+\lean{definitions/} hold the transcription of the relevant definitions and theorems with page
+and equation numbers, which is the reference against which Lean statements are checked.
+
+\begin{table}[t]
+\small
+\begin{tabularx}{\textwidth}{@{}l X l@{}}
+\toprule
+Statement & What fails, and the repair & Evidence\\
+\midrule
+Prop.~2.1.2, eq.~(2.1) & $\varepsilon$-optimal stationary policies are uniform only in the weighted sense; replace $+\varepsilon$ by $+\varepsilon v(x)$ & Lean\\
+Prop.~2.1.3 & The ``if'' direction needs $T_\mu$ to map $B(X)$ into itself and $TJ$ to be real-valued & by hand\\
+Prop.~4.4.4(d) & Drops $\bar J\le J$ (the original, Prop.~4.3.14, is correct) & by hand\\
+Prop.~4.4.3(a) & Drops $J'\le\bar J$ & by hand\\
+Prop.~3.5.4(b) & For infinite control sets, value iteration need not converge linearly; in Example~3.4.2 of the book the error obeys $e_{k+1}=e_k-e_k^2/4$ & by hand, numerical\\
+\bottomrule
+\end{tabularx}
+\caption{Statements of \cite{adp3} that are false as written.}\label{tab:audit}
+\end{table}
+
+\section{How to use it}
+
+\paragraph{Build.} Install \lean{elan}, then in \lean{lean/} run \lean{lake exe cache get}
+(prebuilt Mathlib) and \lean{lake build}. \lean{scripts/hygiene.sh} repeats the checks of the
+continuous integration.
+
+\paragraph{Apply the theory to a model.} Three steps: define the model; prove the contraction
+assumption (five fields) and, if needed, monotonicity; use the theorems. For a finite MDP the
+first two steps are done once and for all:
+\begin{alltt}\small
+import AbstractDP.Instances.FiniteMDP
+open AbstractDP
+
+-- Bellman's equation for any finite-state discounted MDP D
+example \{X U : Type*\} [Fintype X] (D : FiniteMDP X U) (x : X) :
+    D.Jstar x =
+      ⨅ u : D.ctrl x, ∑ y, D.P x u y * (D.g x u y + D.α * D.Jstar y) :=
+  D.bellman x
+
+-- an optimal stationary policy exists when the control sets are finite
+example \{X U : Type*\} [Fintype X] (D : FiniteMDP X U)
+    (hfin : ∀ x, (D.ctrl x).Finite) :
+    ∃ μ : D.Policy, D.Jμ μ = D.Jstar :=
+  D.exists_optimal_policy hfin
+\end{alltt}
+For a model of your own, \lean{Instances/FiniteMDP.lean} is the template for a family of models
+and \lean{Counterexamples/Prop212.lean} for a single concrete one with an unbounded weight.
+A constructor \lean{Model.Contractive.of\_one\_sided} lets you prove the contraction assumption
+from the one-sided condition $J\le J'+cv\Rightarrow T_\mu J\le T_\mu J'+\alpha cv$, which is
+often the easiest to verify.
+
+\paragraph{Conventions worth knowing.}
+\begin{itemize}
+\item \emph{Assumptions are explicit arguments.} Every theorem takes \lean{hC} and, only where
+  the proof needs it, a monotonicity hypothesis; the signature shows what is used.
+\item \emph{Order and norm.} Inequalities between functions are pointwise;
+  \lean{WBdd.norm\_le\_iff} turns $\|J\|\le c$ into $|J(x)|\le c\,v(x)$ for all $x$.
+\item \emph{Real versus extended real.} In Lean the infimum of a set of reals that is unbounded
+  below, and the limit superior of a real sequence that is unbounded above, are still real
+  numbers. The library therefore carries the boundedness of $\{H(x,u,J):u\in U(x)\}$ as a field
+  of the contraction assumption, and takes the cost $J_\pi$ of a nonstationary policy in the
+  extended reals (\lean{Model.JπE}); it can indeed be $+\infty$ under the contraction assumption.
+\item \emph{Limit-superior bounds} come in three forms: for every $k$, ``eventually'', and with
+  \lean{Filter.limsup}.
+\end{itemize}
+
+\paragraph{Extend it.} \lean{docs/ROADMAP.md} lists open targets, from small ones (optimistic
+policy iteration; the tightness example for approximate policy iteration) to research-level
+ones (Bellman's equation under Assumptions I and D; stochastic shortest paths with improper
+policies; the Newton interpretation of policy iteration for the Riccati equation~\cite{newton}; a description
+of the lookahead stability region). Contributions state the theorem first, on a separate
+branch, so that the statement can be compared with the source before it is proved
+(\lean{CONTRIBUTING.md}).
+
+\section{The method behind it}
+
+The library was written almost entirely by AI agents under the direction of a human principal
+investigator. The repository documents the method (\lean{docs/METHOD.md}) and ships blank
+templates (\lean{templates/track/}) so that it can be reused for other questions:
+separate agent roles (builder, reviewer in a fresh context, librarian for prior art); one truth
+label per claim, from ``machine-checked'' to ``conjecture''; source statements transcribed from
+the rendered page; logs of decisions, claims and provenance; and a hygiene check that audits the axioms of every constant instead of searching
+the text for forbidden words. The same document lists the mistakes made on the way, among them
+a first prior-art survey that missed three existing libraries, and a definition that would have
+made a planned theorem false because of the real-valued limit superior mentioned above. The
+first was caught by a separate agent; the second was noticed by the builder while drafting
+statements and, independently, by the reviewer in the committed code. The method prescribes that
+statements be frozen before they are proved. That step was \emph{not} followed here: with the
+investigator's approval the results were proved first and compared with the sources afterwards,
+and for some files the proving agent also wrote the statements.
+
+\section{Limitations}
+
+Machine-checked means that the proofs are correct, not that the statements are the intended
+ones. The statements were compared with the sources after proving, by reviewer agents that are
+fresh-context instances of the same AI model as the builder and were briefed by it
+(\lean{REVIEWS/}); no wrong statement was found, but this is not an independent check. They
+have not been approved by the principal investigator or examined by an outside expert, and some
+are stronger or weaker than the printed ones (the differences are recorded in docstrings and in
+\lean{ASSUMPTIONS\_LOG.md}). The noncontractive and semicontractive parts are foundations, not
+the theory: the main theorems of Chapters~3 and~4 of~\cite{adp3} are open, as are optimistic and
+asynchronous iterations. Linear-quadratic results are algebraic; the policy cost as a series and
+Hewer's iteration~\cite{hewer} are not included. No measurability is involved: stochastic
+instances are finite. The search for prior work was imperfect once and may be again.
+
+\paragraph{AI disclosure.} Code, proofs, transcriptions, reviews and this note were produced by
+AI agents (Anthropic's Claude, used through Claude Code) under human direction; the human
+contribution was the research program, the selection of targets and the decisions recorded in
+\lean{DECISIONS.md}. \lean{AI\_LOG.md} attributes individual constructions and errors.
+
+\begin{thebibliography}{9}\small
+\bibitem{adp3} D.~P. Bertsekas. \emph{Abstract Dynamic Programming}, 3rd edition. Athena
+  Scientific, 2022.
+\bibitem{ndp} D.~P. Bertsekas and J.~N. Tsitsiklis. \emph{Neuro-Dynamic Programming}. Athena
+  Scientific, 1996.
+\bibitem{regular} D.~P. Bertsekas. Regular policies in abstract dynamic programming.
+  \emph{SIAM Journal on Optimization}, 27(3), 2017.
+\bibitem{newton} D.~P. Bertsekas. Newton's method for reinforcement learning and model
+  predictive control. \emph{Results in Control and Optimization}, 7, 2022.
+\bibitem{denardo} E.~V. Denardo. Contraction mappings in the theory underlying dynamic
+  programming. \emph{SIAM Review}, 9(2):165--177, 1967.
+\bibitem{hewer} G.~A. Hewer. An iterative technique for the computation of the steady state
+  gains for the discrete optimal regulator. \emph{IEEE Transactions on Automatic Control},
+  16(4):382--384, 1971.
+\bibitem{mathlib} The mathlib Community. The Lean mathematical library. In \emph{Certified
+  Programs and Proofs (CPP)}, 2020.
+\bibitem{lean4} L.~de Moura and S.~Ullrich. The Lean~4 theorem prover and programming language.
+  In \emph{Automated Deduction -- CADE~28}, 2021.
+\end{thebibliography}
+
+\end{document}

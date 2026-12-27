@@ -1,0 +1,27 @@
+name: T1 AbstractDP CI
+on:
+  push:
+  pull_request:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fetch Mathlib cache
+        working-directory: lean
+        run: lake exe cache get
+      - name: Build + hygiene (strict on main; statement-freeze branches may carry sorry)
+        run: |
+          # --allow-sorry only for pushes to statement-freeze branches; a pull request into
+          # main is always checked strictly (P0 review, Finding 3).
+          if [[ "${GITHUB_EVENT_NAME}" == "push" && "${GITHUB_REF_NAME}" == statements/* ]]; then
+            scripts/hygiene.sh --allow-sorry
+          else
+            scripts/hygiene.sh
+          fi
+      - name: AXIOMS.txt is up to date
+        run: git diff --exit-code AXIOMS.txt
