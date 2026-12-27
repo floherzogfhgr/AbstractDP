@@ -65,15 +65,15 @@ None of this can be verified from the public git history, which is a single comm
 ## 5. Open points for the PI
 
 1. **Statement freeze.** Nothing is frozen. The fidelity tables of R2 and R3 list every statement with its source and verdict; they are the natural basis for a freeze.
-2. **Confirm or reject**: D-005 (C1 proved before any freeze), D-022 (Apache-2.0), D-027 (a proof agent added a hypothesis to one statement).
+2. ~~Confirm or reject D-005, D-022, D-027~~ — **confirmed by the PI on 2026-12-27**: C1 proved before any freeze (D-005), license Apache-2.0 (D-022), the contraction assumption added to `JπE_eq_of_isWBdd` by a proof agent (D-027).
 3. **Five statements of ADP3 are false as written** (`ASSUMPTIONS_LOG.md` A-001, A-005, A-007, A-008, A-009), and `AGENTS.md`'s working Assumption I lacks part (c). These are stated in `README.md` and in the paper; check the wording before the repository becomes public (program rule 8).
-4. **The paper** (`paper/abstractdp.tex`, PDF committed) has a placeholder author line and is not submitted anywhere (gate G5).
+4. **The paper** (`paper/abstractdp.tex`, PDF committed; author Florian Herzog) is not submitted anywhere (gate G5).
 5. **Visibility.** The GitHub repository is private. Making it public is your step.
 6. **Commit identity.** Commits carry a neutral agent identity, not your name or e-mail.
 
 ## 6. History
 
-The public history is a single root commit, tagged `v0.1.0`. Hashes that appear in older records (`REVIEWS/P0_review.md`, `REVIEWS/R2_statements_review.md`, `AI_LOG.md`, `DECISIONS.md`: `dd40848`, `b86a5b9`, `6a54568`, `2b798b4`, `7a9d8bc`) refer to pre-publication history that is not part of this repository; the PI holds a backup bundle of it.
+The public history starts with a single root commit, tagged `v0.1.0`; later commits change documents only unless they say otherwise, so the tag remains the evidence reference for the `[LEAN]` labels until a new tag is set. Hashes that appear in older records (`REVIEWS/P0_review.md`, `REVIEWS/R2_statements_review.md`, `AI_LOG.md`, `DECISIONS.md`: `dd40848`, `b86a5b9`, `6a54568`, `2b798b4`, `7a9d8bc`) refer to pre-publication history that is not part of this repository; the PI holds a backup bundle of it.
 
 | Pre-publication commit | Content |
 |---|---|

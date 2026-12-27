@@ -58,7 +58,7 @@
 
 **Third part of the session: re-scope and build-out of the machinery.**
 
-*Human input.* The PI accepted option A (re-scope), asked for a public GitHub repository that gives others the basic Lean machinery, confirmed that core results be proved now and that the T2–T4 proposals stay out, authenticated the GitHub CLI, asked for the history to be squashed before publication, and asked for a concise paper on what is provided and how to use it. No mathematical input.
+*Human input.* The PI accepted option A (re-scope), asked for a public GitHub repository that gives others the basic Lean machinery, confirmed that core results be proved now and that the T2–T4 proposals stay out, authenticated the GitHub CLI, asked for the history to be squashed before publication, asked for a concise paper on what is provided and how to use it, gave the author name for the paper, and confirmed decisions D-005, D-022 and D-027. No mathematical input.
 
 | Item | Produced by | Notes |
 |---|---|---|
